@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#030305" />
+<meta name="color-scheme" content="dark" />
+<title>ASHEO — The Payment Gateway Testing Instrument</title>
+<meta name="description" content="ASHEO is a developer and QA browser extension for testing payment-gateway integrations. Generates algorithmically valid test cards from a BIN spec and substitutes them into checkout requests across 40+ gateways. Sub-millisecond execution inside 2 MB. No tracking, ever." />
+<link rel="canonical" href="https://asheobypasser.net/" />
+<meta name="robots" content="index,follow" />
+<meta name="author" content="ASHEO" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ASHEO" />
+<meta property="og:title" content="ASHEO — The Payment Gateway Testing Instrument" />
+<meta property="og:description" content="A developer and QA browser extension for testing payment-gateway integrations. Generates algorithmically valid test cards from a BIN spec and substitutes them into checkout requests across 40+ gateways." />
+<meta property="og:url" content="https://asheobypasser.net/" />
+<meta property="og:image" content="https://asheobypasser.net/assets/img/asheo-mark.webp" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ASHEO — The Payment Gateway Testing Instrument" />
+<meta name="twitter:description" content="A developer and QA browser extension for testing payment-gateway integrations across 40+ gateways." />
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ASHEO",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "Testing and QA tooling",
+  "operatingSystem": "Chrome 116+, Edge, Brave, Arc, Opera",
+  "description": "A developer and QA browser extension for testing payment-gateway integrations. Generates algorithmically valid test card numbers from a configured BIN specification and substitutes them into outbound payment requests.",
+  "audience": { "@type": "Audience", "audienceType": "Software developers and QA engineers" },
+  "url": "https://asheobypasser.net/",
+  "downloadUrl": "https://download.asheobypasser.net/",
+  "softwareVersion": "1.6.2",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<!-- Preconnect -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="dns-prefetch" href="https://download.asheobypasser.net" />
+<link rel="dns-prefetch" href="https://asheo-license.asheo-server-ext.workers.dev" />
+
+<!-- Fonts: optimized subset, swap display -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<!-- Critical CSS: inlined for instant first paint -->
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   ASHEO LUXURY — Design System
+   Deep blacks, champagne gold, rose gold, platinum
+   GPU-accelerated, mobile-first, reduced-motion aware
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #030305;
+  color: #E8E4DC;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; }
+
+/* ── Design Tokens ── */
+:root {
+  /* Backgrounds */
+  --bg-void: #030305;
+  --bg-deep: #08080A;
+  --bg-surface: #0E0E12;
+  --bg-raised: #141418;
+  --bg-glass: rgba(20, 20, 28, 0.45);
+
+  /* Gold spectrum */
+  --gold-champagne: #D4AF37;
+  --gold-rose: #B76E79;
+  --gold-pale: #F5E6C8;
+  --gold-deep: #8B7355;
+  --gold-glow: rgba(212, 175, 55, 0.15);
+
+  /* Neutrals */
+  --platinum: #E5E4E2;
+  --silver: #C0C0C0;
+  --graphite: #2A2A30;
+  --ash: #6B6B75;
+
+  /* Accents */
+  --emerald: #2ECC71;
+  --ruby: #E74C3C;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+  --space-xl: 4rem;
+  --space-2xl: 8rem;
+
+  /* Transitions */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-circ: cubic-bezier(0.85, 0, 0.15, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 600ms;
+  --duration-cinematic: 1200ms;
+}
+
+/* ── Utility: GPU acceleration ── */
+.gpu { transform: translate3d(0,0,0); will-change: transform; }
+.gpu-auto { transform: translate3d(0,0,0); }
+
+/* ── Skip link ── */
+.skip-link {
+  position: absolute; top: -100%; left: 50%; transform: translateX(-50%);
+  background: var(--gold-champagne); color: var(--bg-void);
+  padding: 0.5rem 1rem; z-index: 10000; border-radius: 0 0 8px 8px;
+  font-weight: 600; font-size: 0.875rem;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 0; }
+
+/* ── Navigation ── */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 1.25rem 2rem;
+  background: transparent;
+  transition: background var(--duration-normal) var(--ease-out-quart),
+              backdrop-filter var(--duration-normal) var(--ease-out-quart),
+              padding var(--duration-normal) var(--ease-out-quart);
+}
+.nav.scrolled {
+  background: rgba(3, 3, 5, 0.75);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  padding: 0.75rem 2rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.08);
+}
+.nav-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2rem;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-family: var(--font-display); font-weight: 600;
+  font-size: 1.25rem; letter-spacing: 0.15em;
+  color: var(--gold-pale);
+}
+.nav-brand-mark {
+  width: 32px; height: 32px;
+  filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.3));
+}
+.nav-links { display: flex; gap: 2rem; }
+.nav-links a {
+  font-size: 0.875rem; font-weight: 400;
+  color: var(--ash); letter-spacing: 0.05em;
+  text-transform: uppercase;
+  position: relative;
+  transition: color var(--duration-fast);
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px; background: var(--gold-champagne);
+  transition: width var(--duration-normal) var(--ease-out-expo);
+}
+.nav-links a:hover { color: var(--gold-pale); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  padding: 0.625rem 1.5rem;
+  background: linear-gradient(135deg, var(--gold-champagne), var(--gold-deep));
+  color: var(--bg-void); font-weight: 600; font-size: 0.8125rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border-radius: 2px;
+  position: relative; overflow: hidden;
+  transition: transform var(--duration-fast), box-shadow var(--duration-normal);
+}
+.nav-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.25);
+}
+.nav-cta::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+.nav-cta:hover::before { transform: translateX(100%); }
+
+/* Mobile nav */
+.nav-toggle { display: none; }
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-toggle {
+    display: flex; flex-direction: column; gap: 5px;
+    width: 28px; height: 20px; cursor: pointer;
+  }
+  .nav-toggle span {
+    height: 1.5px; background: var(--gold-pale);
+    transition: all var(--duration-normal) var(--ease-out-expo);
+    transform-origin: center;
+  }
+  .nav-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+  .nav-toggle.active span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+  .nav-mobile {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(3, 3, 5, 0.98);
+    backdrop-filter: blur(40px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--duration-normal);
+  }
+  .nav-mobile.open { opacity: 1; pointer-events: all; }
+  .nav-mobile a {
+    font-family: var(--font-display); font-size: 2rem;
+    color: var(--gold-pale); letter-spacing: 0.1em;
+    transition: color var(--duration-fast);
+  }
+  .nav-mobile a:hover { color: var(--gold-champagne); }
+}
+
+/* ── Hero Section ── */
+.hero {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  padding: 6rem 2rem 4rem;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 50%, rgba(183, 110, 121, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(212, 175, 55, 0.03) 0%, transparent 50%);
+}
+.hero-grain {
+  position: absolute; inset: 0; z-index: 1; opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center; max-width: 900px;
+}
+.hero-eyebrow {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--gold-champagne); opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 1s var(--ease-out-expo) 0.3s forwards;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 400; line-height: 1.05;
+  margin: 1.5rem 0 2rem;
+  color: var(--platinum);
+  opacity: 0; transform: translateY(30px);
+  animation: fadeUp 1.2s var(--ease-out-expo) 0.5s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--gold-champagne), var(--gold-pale), var(--gold-rose));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--ash); max-width: 600px; margin: 0 auto 2.5rem;
+  font-weight: 300; line-height: 1.7;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 1s var(--ease-out-expo) 0.7s forwards;
+}
+.hero-actions {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 1s var(--ease-out-expo) 0.9s forwards;
+}
+.btn-primary {
+  padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, var(--gold-champagne), var(--gold-deep));
+  color: var(--bg-void); font-weight: 600; font-size: 0.875rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  border-radius: 2px; position: relative; overflow: hidden;
+  transition: transform var(--duration-fast), box-shadow var(--duration-slow);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 48px rgba(212, 175, 55, 0.3);
+}
+.btn-secondary {
+  padding: 1rem 2.5rem;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--gold-pale); font-weight: 500; font-size: 0.875rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  border-radius: 2px;
+  transition: all var(--duration-normal) var(--ease-out-quart);
+  backdrop-filter: blur(8px);
+}
+.btn-secondary:hover {
+  border-color: var(--gold-champagne);
+  background: rgba(212, 175, 55, 0.05);
+  color: var(--gold-champagne);
+}
+.hero-scroll-cue {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--ash); font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase;
+  opacity: 0; animation: fadeUp 1s var(--ease-out-expo) 1.5s forwards;
+}
+.hero-scroll-cue .line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold-champagne), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* ── Animation Keyframes ── */
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(0.5deg); }
+  66% { transform: translateY(4px) rotate(-0.5deg); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.1); }
+  50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.25); }
+}
+
+/* ── Section Base ── */
+.section {
+  padding: var(--space-2xl) 2rem;
+  position: relative;
+}
+.section-inner {
+  max-width: 1200px; margin: 0 auto;
+}
+.section-eyebrow {
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  letter-spacing: 0.35em; text-transform: uppercase;
+  color: var(--gold-champagne); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.section-eyebrow::before {
+  content: ''; width: 40px; height: 1px;
+  background: linear-gradient(to right, var(--gold-champagne), transparent);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 400; line-height: 1.1;
+  color: var(--platinum); margin-bottom: 1.5rem;
+}
+.section-title em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--gold-champagne), var(--gold-pale));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.section-desc {
+  font-size: 1.125rem; color: var(--ash);
+  max-width: 600px; line-height: 1.7; font-weight: 300;
+}
+
+/* ── Glass Cards ── */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(212, 175, 55, 0.08);
+  border-radius: 4px;
+  padding: 2rem;
+  position: relative; overflow: hidden;
+  transition: border-color var(--duration-normal) var(--ease-out-quart),
+              transform var(--duration-normal) var(--ease-out-quart),
+              box-shadow var(--duration-normal) var(--ease-out-quart);
+}
+.glass-card:hover {
+  border-color: rgba(212, 175, 55, 0.25);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4),
+              0 0 0 1px rgba(212, 175, 55, 0.1);
+}
+.glass-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+  opacity: 0; transition: opacity var(--duration-normal);
+}
+.glass-card:hover::before { opacity: 1; }
+
+/* ── Pillars Grid ── */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+.pillar {
+  padding: 2.5rem 2rem;
+  background: linear-gradient(180deg, rgba(14, 14, 18, 0.8), rgba(8, 8, 10, 0.9));
+  border: 1px solid rgba(212, 175, 55, 0.06);
+  border-radius: 2px;
+  position: relative; overflow: hidden;
+  transition: all var(--duration-slow) var(--ease-out-expo);
+}
+.pillar:hover {
+  border-color: rgba(212, 175, 55, 0.2);
+  background: linear-gradient(180deg, rgba(20, 20, 28, 0.9), rgba(10, 10, 14, 0.95));
+}
+.pillar-number {
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  color: var(--gold-champagne); letter-spacing: 0.2em;
+  margin-bottom: 1.5rem;
+}
+.pillar-icon {
+  width: 48px; height: 48px; margin-bottom: 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 2px;
+  color: var(--gold-champagne);
+  transition: all var(--duration-normal) var(--ease-out-quart);
+}
+.pillar:hover .pillar-icon {
+  border-color: var(--gold-champagne);
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.15);
+  transform: scale(1.05);
+}
+.pillar h3 {
+  font-family: var(--font-display); font-size: 1.5rem;
+  font-weight: 500; color: var(--platinum);
+  margin-bottom: 0.75rem;
+}
+.pillar p {
+  font-size: 0.9375rem; color: var(--ash);
+  line-height: 1.7; font-weight: 300;
+}
+
+/* ── Stats Counter ── */
+.stats-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 2rem; margin: 4rem 0;
+  padding: 3rem 0;
+  border-top: 1px solid rgba(212, 175, 55, 0.08);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.08);
+}
+.stat-item { text-align: center; }
+.stat-value {
+  font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 400; color: var(--gold-pale);
+  line-height: 1; margin-bottom: 0.5rem;
+}
+.stat-label {
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ash);
+}
+
+/* ── Feature Showcase ── */
+.feature-showcase {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+  margin: 4rem 0;
+}
+.feature-showcase.reverse { direction: rtl; }
+.feature-showcase.reverse > * { direction: ltr; }
+.feature-visual {
+  position: relative; aspect-ratio: 4/3;
+  background: var(--bg-surface);
+  border: 1px solid rgba(212, 175, 55, 0.08);
+  border-radius: 4px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.feature-visual::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.05), transparent 60%);
+}
+.feature-content h3 {
+  font-family: var(--font-display); font-size: 2rem;
+  font-weight: 500; color: var(--platinum);
+  margin-bottom: 1rem;
+}
+.feature-content p {
+  color: var(--ash); line-height: 1.8; font-weight: 300;
+  margin-bottom: 1.5rem;
+}
+.feature-list { list-style: none; }
+.feature-list li {
+  padding: 0.75rem 0; border-bottom: 1px solid rgba(212, 175, 55, 0.06);
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.9375rem; color: var(--silver);
+}
+.feature-list li::before {
+  content: ''; width: 6px; height: 6px;
+  background: var(--gold-champagne); border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+}
+
+/* ── Pricing Cards ── */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+.pricing-card {
+  padding: 2.5rem 2rem;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.08);
+  border-radius: 4px;
+  position: relative; overflow: hidden;
+  transition: all var(--duration-slow) var(--ease-out-expo);
+}
+.pricing-card.featured {
+  border-color: rgba(212, 175, 55, 0.3);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.05), rgba(8, 8, 10, 0.9));
+}
+.pricing-card.featured::before {
+  content: 'RECOMMENDED'; position: absolute; top: 1rem; right: -2rem;
+  background: var(--gold-champagne); color: var(--bg-void);
+  font-size: 0.625rem; font-weight: 700; letter-spacing: 0.15em;
+  padding: 0.25rem 2.5rem; transform: rotate(45deg);
+}
+.pricing-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+}
+.pricing-name {
+  font-family: var(--font-display); font-size: 1.25rem;
+  color: var(--platinum); margin-bottom: 0.5rem;
+}
+.pricing-price {
+  font-family: var(--font-display); font-size: 3rem;
+  font-weight: 400; color: var(--gold-pale);
+  line-height: 1; margin: 1rem 0;
+}
+.pricing-price small {
+  font-size: 1rem; color: var(--ash); font-family: var(--font-body);
+}
+.pricing-features { list-style: none; margin: 1.5rem 0; }
+.pricing-features li {
+  padding: 0.5rem 0; font-size: 0.875rem; color: var(--silver);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.pricing-features li::before {
+  content: '✓'; color: var(--gold-champagne); font-weight: 700;
+}
+
+/* ── Footer ── */
+.footer {
+  padding: 4rem 2rem 2rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.06);
+  background: linear-gradient(180deg, var(--bg-deep), var(--bg-void));
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+}
+.footer-brand p {
+  color: var(--ash); font-size: 0.875rem;
+  line-height: 1.7; margin-top: 1rem; max-width: 300px;
+}
+.footer-col h4 {
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold-champagne); margin-bottom: 1rem;
+}
+.footer-col a {
+  display: block; padding: 0.375rem 0;
+  font-size: 0.875rem; color: var(--ash);
+  transition: color var(--duration-fast);
+}
+.footer-col a:hover { color: var(--gold-pale); }
+.footer-bottom {
+  max-width: 1200px; margin: 3rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.06);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.75rem; color: var(--ash);
+  flex-wrap: wrap; gap: 1rem;
+}
+
+/* ── Reveal on scroll ── */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity var(--duration-slow) var(--ease-out-expo),
+              transform var(--duration-slow) var(--ease-out-expo);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hero-eyebrow, .hero-title, .hero-subtitle, .hero-actions, .hero-scroll-cue {
+    opacity: 1 !important; transform: none !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .feature-showcase { grid-template-columns: 1fr; gap: 2rem; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .hero { padding: 5rem 1.5rem 3rem; }
+  .section { padding: 4rem 1.5rem; }
+  .pillars { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+}
+@media (max-width: 480px) {
+  .hero-title { font-size: 2.5rem; }
+  .stats-bar { grid-template-columns: 1fr; }
+}
+
+/* ── Print ── */
+@media print {
+  .nav, .hero-scroll-cue { display: none; }
+  body { background: white; color: black; }
+}
+</style>
+</head>
+<body>
+
+<!-- Skip link -->
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Navigation -->
+<nav class="nav" id="nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#top" class="nav-brand">
+      <svg class="nav-brand-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M22 74 L50 22 L78 74" stroke="#D4AF37" stroke-width="6" stroke-linecap="round"/>
+        <path d="M36 58 H64" stroke="#F5E6C8" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      ASHEO
+    </a>
+    <div class="nav-links">
+      <a href="#pillars">The Kit</a>
+      <a href="#method">Method</a>
+      <a href="/docs">Docs</a>
+      <a href="/tutorials">Tutorials</a>
+      <a href="/premium">Premium</a>
+    </div>
+    <a href="#download" class="nav-cta">Acquire</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile nav overlay -->
+<div class="nav-mobile" id="navMobile" aria-hidden="true">
+  <a href="#pillars">The Kit</a>
+  <a href="#method">Method</a>
+  <a href="/docs">Docs</a>
+  <a href="/tutorials">Tutorials</a>
+  <a href="/premium">Premium</a>
+  <a href="#download">Acquire</a>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-grain" aria-hidden="true"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Exhibit I — Now on view • v1.6.2</p>
+    <h1 class="hero-title">
+      The wait<br>is <em>over.</em>
+    </h1>
+    <p class="hero-subtitle">
+      A developer and QA testing instrument for payment integrations. Exercise any checkout flow without hand-entering card data. 40+ gateways. Sub-millisecond execution. Under 2 MB. Your data never leaves your machine.
+    </p>
+    <div class="hero-actions">
+      <a href="#download" class="btn-primary">Download — Free</a>
+      <a href="/docs" class="btn-secondary">Read the Docs</a>
+    </div>
+  </div>
+  <div class="hero-scroll-cue" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- Main content -->
+<main id="main">
+
+  <!-- Stats -->
+  <section class="section" style="padding-top: 0;">
+    <div class="section-inner">
+      <div class="stats-bar">
+        <div class="stat-item reveal">
+          <div class="stat-value" data-count="40" data-suffix="+">0</div>
+          <div class="stat-label">Gateways</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-1">
+          <div class="stat-value" data-count="2" data-prefix="<" data-suffix="MB">0</div>
+          <div class="stat-label">Package Size</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-2">
+          <div class="stat-value" data-count="100" data-suffix="%">0</div>
+          <div class="stat-label">Local Generation</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-3">
+          <div class="stat-value" data-count="0" data-suffix="">0</div>
+          <div class="stat-label">Trackers</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pillars -->
+  <section class="section" id="pillars">
+    <div class="section-inner">
+      <p class="section-eyebrow reveal">The Kit — Exhibit II</p>
+      <h2 class="section-title reveal">Everything you need.<br><em>Nothing</em> you don't.</h2>
+      <p class="section-desc reveal">Four pillars, obsessively crafted — not forty half-finished features.</p>
+      <div class="pillars">
+        <article class="pillar reveal">
+          <div class="pillar-number">01 — PERFORMANCE</div>
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M13 3L4 14h6l-1 7 9-11h-6l1-7z"/>
+            </svg>
+          </div>
+          <h3>Lightning Fast</h3>
+          <p>Sub-millisecond execution inside two megabytes. Nothing idles, nothing polls, nothing waits on a server. Your tabs never feel it — you do.</p>
+        </article>
+        <article class="pillar reveal reveal-delay-1">
+          <div class="pillar-number">02 — PRIVACY</div>
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 4.2-3 7.3-7 8-4-.7-7-3.8-7-8V6l7-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <h3>Privacy First</h3>
+          <p>Local-only by architecture, not by promise. No trackers, no analytics, no account wall. Your data never leaves the device that made it.</p>
+        </article>
+        <article class="pillar reveal reveal-delay-2">
+          <div class="pillar-number">03 — COMPATIBILITY</div>
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"/>
+              <path d="M12 8v4l3 2"/>
+            </svg>
+          </div>
+          <h3>Works Everywhere</h3>
+          <p>Chrome, Edge, Brave, Arc, Opera. One install, every Chromium engine, fully synced — and no separate builds to keep straight.</p>
+        </article>
+        <article class="pillar reveal reveal-delay-3">
+          <div class="pillar-number">04 — CRAFT</div>
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 3l2.5 5.1L20 9l-4 4 1 5.8L12 16l-5 2.8 1-5.8L4 9l5.5-.9L12 3z"/>
+            </svg>
+          </div>
+          <h3>OG Design</h3>
+          <p>Pure dark, obsessively spaced, keyboard-first. Every shortcut sits where your hand already is. An interface as sharp as it feels.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="section" id="method" style="background: linear-gradient(180deg, var(--bg-void), var(--bg-deep), var(--bg-void));">
+    <div class="section-inner">
+      <p class="section-eyebrow reveal">The Method — Exhibit III</p>
+      <h2 class="section-title reveal">Three steps.<br><em>Twenty seconds.</em></h2>
+      <div class="feature-showcase">
+        <div class="feature-visual reveal">
+          <svg width="120" height="120" viewBox="0 0 100 100" fill="none" aria-hidden="true" style="opacity: 0.3;">
+            <path d="M22 74 L50 22 L78 74" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"/>
+            <path d="M36 58 H64" stroke="#F5E6C8" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="feature-content reveal reveal-delay-1">
+          <h3>Download</h3>
+          <p>Hit the button. No sign-up, no email wall, no credit card. Just the file. Verify the SHA-256 against the published hash.</p>
+          <ul class="feature-list">
+            <li>Direct .zip download</li>
+            <li>SHA-256 verification</li>
+            <li>No account required</li>
+            <li>No Chrome Web Store dependency</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-showcase reverse">
+        <div class="feature-visual reveal">
+          <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1" aria-hidden="true" style="opacity: 0.3;">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 9h6M9 12h6M9 15h4"/>
+          </svg>
+        </div>
+        <div class="feature-content reveal reveal-delay-1">
+          <h3>Add to Browser</h3>
+          <p>Unzip it, open chrome://extensions, switch on Developer mode and hit Load unpacked. Asheo pins to your toolbar. Done.</p>
+          <ul class="feature-list">
+            <li>Chrome 116+ required</li>
+            <li>Works in Edge, Brave, Arc, Opera</li>
+            <li>Runs from local folder</li>
+            <li>No background processes</li>
+          </ul>
+        </div>
+      </div>
+      <div class="feature-showcase">
+        <div class="feature-visual reveal">
+          <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1" aria-hidden="true" style="opacity: 0.3;">
+            <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+          </svg>
+        </div>
+        <div class="feature-content reveal reveal-delay-1">
+          <h3>Go OG</h3>
+          <p>Open any tab. Feel the difference instantly. That is the whole onboarding. No tutorial, no wizard, no 14-step setup.</p>
+          <ul class="feature-list">
+            <li>Instant activation</li>
+            <li>Live gateway detection</li>
+            <li>Automatic card injection</li>
+            <li>Zero configuration required</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ledger / Specs -->
+  <section class="section" id="ledger">
+    <div class="section-inner">
+      <p class="section-eyebrow reveal">The Ledger — Exhibit IV</p>
+      <h2 class="section-title reveal">Every claim,<br><em>on the record.</em></h2>
+      <p class="section-desc reveal">No marketing fog. These are the actual numbers behind the build, printed like a spec sheet — because that is exactly what they are.</p>
+      <div class="glass-card reveal" style="margin-top: 2rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0;">
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06); border-right: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Version</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">1.6.2 — Edition 01</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06); border-right: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Manifest</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">Chromium MV3</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06); border-right: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Package Size</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">2.1 MB</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Network Calls</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">License + Update Only</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06); border-right: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Trackers</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--emerald);">None</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06); border-right: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Account</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">No — Premium Needs Key</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06); border-right: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Storage</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">Local Device</div>
+          </div>
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(212,175,55,0.06);">
+            <div style="font-family: var(--font-mono); font-size: 0.625rem; color: var(--ash); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem;">Engines</div>
+            <div style="font-family: var(--font-display); font-size: 1.125rem; color: var(--gold-pale);">Chrome · Edge · Brave · Arc · Opera</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download / Access -->
+  <section class="section" id="download" style="background: linear-gradient(180deg, var(--bg-void), var(--bg-deep));">
+    <div class="section-inner" style="text-align: center;">
+      <p class="section-eyebrow reveal" style="justify-content: center;">Access — Exhibit V</p>
+      <h2 class="section-title reveal" style="text-align: center;">Ready to<br><em>go OG?</em></h2>
+      <p class="section-desc reveal" style="margin: 0 auto 3rem; text-align: center;">Free forever. Two megabytes. Zero excuses left.</p>
+      <div class="reveal" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="https://download.asheobypasser.net/" class="btn-primary">Download — Free</a>
+        <a href="/premium" class="btn-secondary">View Premium</a>
+      </div>
+      <p style="margin-top: 2rem; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ash); letter-spacing: 0.15em;">
+        Asheo v1.6.2 • Chromium MV3 • Direct .zip — not on the Chrome Web Store
+      </p>
+    </div>
+  </section>
+
+  <!-- Architect -->
+  <section class="section" id="architect">
+    <div class="section-inner">
+      <p class="section-eyebrow reveal">The Architect — Exhibit VI</p>
+      <h2 class="section-title reveal">Built by <em>ASH.</em><br>Obsessed beyond reason.</h2>
+      <div class="glass-card reveal" style="margin-top: 2rem; max-width: 800px;">
+        <div style="display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 200px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.5rem; color: var(--platinum); margin-bottom: 0.5rem;">ASH</h3>
+            <p style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold-champagne); letter-spacing: 0.1em; margin-bottom: 1.5rem;">Solo Builder • Architect of ASHEO • MV3 Engineer</p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+              <div style="text-align: center;">
+                <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--gold-pale);">40k+</div>
+                <div style="font-size: 0.6875rem; color: var(--ash); text-transform: uppercase; letter-spacing: 0.1em;">Early Adopters</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--gold-pale);">1.6.2</div>
+                <div style="font-size: 0.6875rem; color: var(--ash); text-transform: uppercase; letter-spacing: 0.1em;">Shipped</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--gold-pale);">&lt;2MB</div>
+                <div style="font-size: 0.6875rem; color: var(--ash); text-transform: uppercase; letter-spacing: 0.1em;">Zero Bloat</div>
+              </div>
+            </div>
+            <p style="color: var(--ash); font-size: 0.9375rem; line-height: 1.7; font-weight: 300;">ASH hand-tuned every gateway, every fallback, every pixel. If ASHEO feels effortless, it's because the hard part was obsessed over for months. This isn't a side project — it's ASH's craft.</p>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+              <a href="#download" class="btn-primary" style="padding: 0.75rem 1.5rem; font-size: 0.8125rem;">Get ASHEO — Free</a>
+              <a href="https://t.me/moreash" class="btn-secondary" style="padding: 0.75rem 1.5rem; font-size: 0.8125rem;" target="_blank" rel="noopener">Message ASH</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#top" style="display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: 0.15em; color: var(--gold-pale);">
+        <svg width="28" height="28" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M22 74 L50 22 L78 74" stroke="#D4AF37" stroke-width="7" stroke-linecap="round"/>
+          <path d="M36 58 H64" stroke="#F5E6C8" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        ASHEO
+      </a>
+      <p>ASHEO — Made for the future. Custom payment gateways, BIN tools and integrity checks as a clean, private MV3 extension.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#pillars">The Kit</a>
+      <a href="#method">Method</a>
+      <a href="/premium">Premium</a>
+      <a href="https://download.asheobypasser.net/">Download</a>
+    </div>
+    <div class="footer-col">
+      <h4>Learn</h4>
+      <a href="/docs">Docs</a>
+      <a href="/tutorials">Tutorials</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/status">Status</a>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <a href="https://t.me/moreash" target="_blank" rel="noopener">Telegram — @moreash</a>
+      <a href="https://t.me/AsheoPremiumBot" target="_blank" rel="noopener">Authorize Install</a>
+      <h4 style="margin-top: 1.5rem;">Legal</h4>
+      <a href="/privacy">Privacy Disclosure</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 ASHEO. All rights reserved.</span>
+    <span>Type <strong>ASH</strong> anywhere · press <strong>/</strong> to jump</span>
+    <span>Built OG. No tracking. No bloat.</span>
+  </div>
+</footer>
+
+<!-- Performance: IntersectionObserver for scroll reveals -->
+<script>
+(function() {
+  'use strict';
+
+  // ── Nav scroll behavior ──
+  const nav = document.getElementById('nav');
+  let lastScroll = 0;
+  const onScroll = () => {
+    const y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 60);
+    lastScroll = y;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ── Mobile nav toggle ──
+  const toggle = document.getElementById('navToggle');
+  const mobile = document.getElementById('navMobile');
+  if (toggle && mobile) {
+    toggle.addEventListener('click', () => {
+      const open = mobile.classList.toggle('open');
+      toggle.classList.toggle('active', open);
+      toggle.setAttribute('aria-expanded', open);
+      mobile.setAttribute('aria-hidden', !open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+    mobile.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        mobile.classList.remove('open');
+        toggle.classList.remove('active');
+        toggle.setAttribute('aria-expanded', 'false');
+        mobile.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+  // ── Scroll reveal via IntersectionObserver ──
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  } else {
+    // Reduced motion or no IO support: show everything immediately
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+  }
+
+  // ── Animated counter ──
+  const animateCounter = (el) => {
+    const target = parseInt(el.dataset.count, 10);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    if (isNaN(target)) return;
+    if (prefersReducedMotion) {
+      el.textContent = prefix + target + suffix;
+      return;
+    }
+    const duration = 2000;
+    const start = performance.now();
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const current = Math.round(target * eased);
+      el.textContent = prefix + current + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+  // ── Smooth scroll for anchor links ──
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const id = link.getAttribute('href');
+      if (id === '#') return;
+      const target = document.querySelector(id);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // ── Download count fetch (non-blocking) ──
+  const dlCountEl = document.querySelector('[data-dlcount]');
+  if (dlCountEl) {
+    fetch('https://asheo-license.asheo-server-ext.workers.dev/v1/downloads', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(d => {
+        if (d && typeof d.total === 'number') {
+          dlCountEl.textContent = d.total.toLocaleString();
+        }
+      })
+      .catch(() => { dlCountEl.textContent = '10k+'; });
+  }
+
+  // ── Console easter egg ──
+  console.log('%cASHEO', 'font-family: serif; font-size: 24px; color: #D4AF37; font-weight: bold;');
+  console.log('%cBuilt by ASH. No tracking. No bloat.', 'font-size: 12px; color: #6B6B75;');
+})();
+</script>
+
+<!-- Non-critical: load after first paint -->
+<script>
+  // Lazy-load any non-critical scripts here
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(() => {
+      // Future: analytics (none), additional effects, etc.
+    });
+  }
+</script>
+
+</body>
+</html>
